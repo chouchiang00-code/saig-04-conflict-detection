@@ -1,5 +1,7 @@
 # SAIG 04 · 冲突姿态复核工作台
 
+[SQLite 数据库版启动与数据说明](DATABASE.md)
+
 结合姿态与动作语义，标出需要复核的互动。单图仅给出候选。图组可回看触发前后的画面，支持补图及人工复核。
 
 ## 在本机运行
@@ -44,3 +46,7 @@ python tests/build_prompts.py text-assets
 ## 开源许可
 
 本项目原创代码采用 [MIT 许可证](LICENSE)。第三方组件、模型和素材遵循各自许可。
+
+## 本机数据库检查
+
+启动后自动创建 `local/review04.sqlite3`。准备好上述运行环境后，在仓库根目录运行 `python check_database.py`，用临时库检查业务读写和 SQLite 完整性。测试不会写入正式数据目录。
