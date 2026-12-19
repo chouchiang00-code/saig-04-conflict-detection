@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>观序 · 肢体冲突复核台</title>
+  <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/theme.css">
+  <script defer src="/assets/ui.js"></script>
+  <script defer src="/assets/dialogs.js"></script>
+  <script defer src="/assets/app.js"></script>
+</head>
+<body>
+  <header id="mast">
+    <div class="shell mast-inner">
+      <button class="brand" data-act="work" aria-label="回到分析工作区"><img src="/assets/icon.svg" alt=""><b>观序</b><span>肢体冲突复核台</span></button>
+      <nav aria-label="主导航">
+        <button class="current" id="nav-work" data-act="work">图像分析</button>
+        <button id="nav-log" data-act="history">复核记录 <span id="pendingCount"></span></button>
+        <button id="nav-settings" data-act="settings">模型与参数</button>
+      </nav>
+      <div class="health"><button id="health" data-act="settings"><i></i><span>检查本机模型</span></button>
+        <b class="divider"></b>
+        <button class="iconbtn" title="临时遮挡本地图片" aria-label="临时遮挡本地图片" data-act="privacy" data-icon="shield"></button>
+        <button class="iconbtn" title="操作指南与使用边界" aria-label="操作指南与使用边界" data-act="help" data-icon="help"></button></div>
+    </div>
+  </header>
+  <main class="shell">
+    <section id="workspace">
+      <div class="toolbar">
+        <div class="group">
+          <button data-act="choose" data-icon="picture" class="btn" data-stop>换图</button>
+          <button data-act="group" data-icon="folder" class="btn" data-stop>导入图组</button>
+          <span class="divider"></span>
+          <button data-act="analyze" id="analyze" data-icon="play" class="btn primary" data-stop>开始分析</button>
+          <button data-act="force" id="force" data-icon="refresh" class="btn textbtn" data-stop>强制重新推理</button>
+          <button data-act="reset" data-icon="reset" class="btn textbtn" data-stop>复位本轮</button>
+        </div>
+        <div class="group righttools">
+          <button class="btn textbtn" data-act="settings" data-icon="tune" id="thresholdLabel">规则阈值 68</button>
+          <button data-act="export" id="export" data-icon="download" class="btn" data-stop>导出</button>
+        </div>
+      </div>
+      <div id="error" class="notice error" role="alert" hidden></div>
+      <div id="progress" class="notice progress" role="status" hidden></div>
+      <div class="board">
+        <article class="panel viewer">
+          <div class="panelbar">
+            <div class="inline grow"><span class="code tag">04</span><b id="frameTitle">图像工作区</b><span id="frameTag" class="subtle truncate"></span></div>
+            <div class="inline checks">
+              <label><input id="boxes" type="checkbox" checked><span></span>目标框</label>
+              <label><input id="bones" type="checkbox" checked><span></span>骨架</label>
+              <label><input id="area" type="checkbox" checked><span></span>交互区</label>
+              <button data-act="zoom" id="zoom" class="iconbtn" data-icon="enlarge" title="放大原图" aria-label="放大原图"></button>
+            </div>
+          </div>
+          <div class="stage" id="stage"></div>
+          <div class="statusline" id="stageFoot"></div>
+        </article>
+        <aside class="panel verdict" id="verdict" aria-label="分析判据"></aside>
+      </div>
+      <section class="panel evidence">
+        <div class="evidencebar">
+          <div class="inline grow"><h2>抓拍证据</h2><div id="evidenceStats" class="inline"></div></div>
+          <div class="inline"><button class="btn textbtn slim" id="append" data-act="append" data-icon="plus" data-stop hidden>补充后图</button>
+          <div class="segment"><button data-act="window" id="window" class="chosen">触发窗口</button><button data-act="all" id="all">全部图片</button></div></div>
+        </div>
+        <div id="strip" class="strip" aria-label="图片时间线"></div>
+        <div id="eventNote" class="event-note"></div>
+      </section>
+      <section class="panel queue">
+        <div class="queuehead"><div class="inline"><h2>复核队列</h2><span id="queueCount" class="subtle"></span></div><button class="btn slim textbtn" data-act="history">全部记录 <span data-icon="right"></span></button></div>
+        <div id="queue"></div>
+      </section>
+    </section>
+    <section id="history" hidden>
+      <div class="page-title"><div><p class="eyebrow">LOCAL ARCHIVE / 04</p><h1>复核记录</h1><p id="historyStats" class="subtle"></p></div><button class="btn" data-act="work" data-icon="left">回到图像分析</button></div>
+      <div class="panel archive">
+        <div class="filterbar">
+          <div class="search"><span data-icon="search"></span><input type="search" id="search" placeholder="批次、事件编号、点位或文件名" maxlength="100" aria-label="检索历史"></div>
+          <select id="filter" aria-label="筛选复核状态"><option value="">全部状态</option><option>待复核</option><option>需关注</option><option>误报</option><option>无法判断</option><option>无提示</option></select>
+          <button class="btn" data-icon="refresh" data-act="history">刷新</button>
+        </div>
+        <div id="historyList"></div>
+      </div>
+    </section>
+    <footer><span><span data-icon="lock"></span>仅本机处理 · 图片只在导师席展示 · 所有提示需人工复核</span><span>T01 公共安全视觉 AI　/　04</span></footer>
+  </main>
+  <dialog id="dialog" aria-labelledby="dialogTitle"></dialog>
+  <div id="toast" role="status" hidden></div>
+  <div id="privacy" hidden><img src="/assets/icon.svg" alt=""><h1>本机画面已遮挡</h1><p>在导师席私下复验时再恢复显示</p><button data-act="privacy" class="btn primary" data-icon="eye">恢复显示</button></div>
+</body>
+</html>
